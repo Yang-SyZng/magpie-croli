@@ -1,5 +1,8 @@
 # Croli 免费模型 Croli Free Models for magpie
 
+> **本仓库是 [Yang-SyZng](https://github.com/Yang-SyZng) 的维护分支**，基于上游 `MYCF711/magpie-croli` 与 `QingLong-C/magpie-croli#8`（桌面设备代理），并额外修复 macOS 登录态路径、核心模型判据与桌面账号有效期（见 CHANGELOG 0.1.10）。
+> 安装：`magpie plugin add Yang-SyZng/magpie-croli`；`magpie plugin update` 跟随本仓库 `main`。
+
 **兼容 Croli 0.0.19 的本机设备代理，保留旧版 API Key 直通，0 条注入提示词。**
 
 把 Croli 网关变成 magpie 里的原生 OpenAI 兼容供应商。新版免费模型使用官方客户端的本机设备代理，旧版独立 Key 仍保留直通路径；插件不启动客户端或 Agent，不添加提示词。
