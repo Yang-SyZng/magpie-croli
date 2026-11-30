@@ -41,13 +41,13 @@ test("desktop import and renewal never exchange the official client's rotating r
     const imported = await importDesktopKey({ authFile: file, desktopProxy, fetchImpl })
     assert.equal(imported.key, "croli-desktop-proxy")
     assert.equal(imported.refreshToken, "")
-    assert.equal(imported.expiresAt, 0)
+    assert.ok(imported.expiresAt > Date.now() + 365 * 24 * 60 * 60 * 1000)
     assert.equal(imported.metadata.kind, "croli-desktop-proxy")
     assert.equal(imported.metadata.croliAccessToken, jwt)
     const renewed = await refreshAccount(auth, { env: { CROLI_AUTH_FILE: file }, desktopProxy, fetchImpl })
     assert.equal(renewed.access, "croli-desktop-proxy")
     assert.equal(renewed.refresh, "")
-    assert.equal(renewed.expires, 0)
+    assert.ok(renewed.expires > Date.now() + 365 * 24 * 60 * 60 * 1000)
     assert.equal(renewed.metadata.userId, "user_test")
     await assert.rejects(() => refreshAccount({ ...auth, access: imported.key, metadata: imported.metadata }, {
       env: { CROLI_AUTH_FILE: file }, desktopProxy: async () => null, fetchImpl,

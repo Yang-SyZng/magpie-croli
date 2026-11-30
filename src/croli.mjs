@@ -16,6 +16,13 @@ export const RELAY_SEARCH = "https://api.croli.net/relay/api/relay/search"
 export const CREDITS_BALANCE = "https://ds.croli.net/credits/v1/account/balance"
 
 /**
+ * 桌面代理账号的登录由官方客户端维护，插件没有 refresh token、也不该去续期。
+ * magpie 把 `expires` 为 0 或已过去的账号直接显示成「登录失效」，所以这里给一个
+ * 远期占位值：真实有效期由官方客户端与本机代理的可用性决定（不可用会返回 503 并保留登录）。
+ */
+export const DESKTOP_PROXY_EXPIRES_MS = 10 * 365 * 24 * 60 * 60 * 1000
+
+/**
  * 账号可用性判据：登录时只要求中转资源覆盖这几个。
  *
  * 其余规格只参与排序 —— 上游增减模型不会再把一次正常的登录误判成失败。
@@ -25,10 +32,13 @@ export const CREDITS_BALANCE = "https://ds.croli.net/credits/v1/account/balance"
  * under group default`。把「当前完全不可服务」的模型放进核心判据，
  * 等于把登录的成败挂在一个随时会被上游删掉的名字上 —— 正是这条判据要消灭的脆性。
  * 它仍留在 `MODEL_SPECS` 里参与排序，活目录会按 `/v1/models` 自动把它过滤掉。
+ *
+ * ⚠ 同理，`gpt-6-luna` 在 2026-11-25 之后返回无可用通道，核心位改为实测可达的
+ * `gpt-5.6-luna`；`gpt-6-luna` 仍留在 `MODEL_SPECS` 里，只参与排序，不作登录判据。
  */
 export const CORE_MODEL_IDS = Object.freeze([
   "DeepSeek-V4.1-Flash",
-  "gpt-6-luna",
+  "gpt-5.6-luna",
   "claude-opus-5.5",
 ])
 
@@ -186,7 +196,7 @@ export async function importDesktopKey({ authFile, fetchImpl = fetch, env = proc
     ...exchanged,
     uid,
     refreshToken: proxy ? "" : cleanSecret(document.refresh_token),
-    expiresAt: proxy ? 0 : expiresAt,
+    expiresAt: proxy ? Date.now() + DESKTOP_PROXY_EXPIRES_MS : expiresAt,
     metadata: {
       kind: proxy ? "croli-desktop-proxy" : "croli-gateway-key",
       userId: uid,

@@ -1,5 +1,13 @@
 # 更新记录
 
+## 0.1.10 — 2026-11-30
+
+**macOS 直接读 Croli.app 登录态；核心判据换成可服务的 `gpt-5.6-luna`；桌面账号不再显示登录失效**
+
+- `defaultCroliAuthFiles` 在 macOS 上新增 `~/Library/Application Support/Croli/auth.json`（Croli 0.0.19 的实际落盘位置），首次导入不再需要手工建 `~/.config/croli` 软链；`CROLI_AUTH_FILE` 与环境变量优先级不变。
+- `CORE_MODEL_IDS` 里已返回无可用通道的 `gpt-6-luna` 换成实测可达的 `gpt-5.6-luna`，避免登录被一个上游已下线的模型判死；`gpt-6-luna` 仍留在 `MODEL_SPECS` 参与排序。
+- 桌面代理账号的 `expires` 从 0 改为远期占位（`DESKTOP_PROXY_EXPIRES_MS`）。magpie 把 0 当已过期，导入完成后卡片会显示「登录未完成」；续期仍由官方客户端负责，本机代理不可用时返回 503 并保留登录。
+
 ## 0.1.9 — 2026-11-25
 
 **Croli 0.0.19 桌面设备代理兼容（macOS Apple Silicon）**
